@@ -1,0 +1,22 @@
+{
+  "name": "belajarrxjs",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lapisanlangit/belajarrxjs.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/lapisanlangit/belajarrxjs/issues"
+  },
+  "homepage": "https://github.com/lapisanlangit/belajarrxjs#readme",
+  "description": "",
+  "dependencies": {
+    "rxjs": "^7.8.2"
+  }
+}
