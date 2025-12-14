@@ -5,13 +5,14 @@ import {
   map,
   mergeMap,
   of,
-  Subject,
   switchMap,
   take,
   timer,
   forkJoin,
   from,
   tap,
+  Subject,
+  BehaviorSubject,
 } from "rxjs";
 
 // const source$ = of("hallo", "dunia", "RxJS");
@@ -37,15 +38,15 @@ import {
 //
 
 //contoh lain
-function simulateApiCall(id) {
-  return of({ id, name: `User ${id}` }).pipe(delay(500 * id));
-}
-
-const userIds$ = of(3, 2, 1);
-userIds$
-  .pipe(concatMap((id) => simulateApiCall(id)))
-  .subscribe((profile) => console.log(profile));
-
+// function simulateApiCall(id) {
+//   return of({ id, name: `User ${id}` }).pipe(delay(500 * id));
+// }
+//
+// const userIds$ = of(3, 2, 1);
+// userIds$
+//   .pipe(concatMap((id) => simulateApiCall(id)))
+//   .subscribe((profile) => console.log(profile));
+//
 // //mergeMap = paralel, urutan tidak penting
 // const userIds = [1, 2, 3];
 // of(...userIds)
@@ -61,10 +62,10 @@ userIds$
 //   .subscribe((profile) => console.log(profile));
 
 //forkjoin : paralel dan menunggu ketiganya selesai dan hasilnya digabung
-const userIds3 = [3, 2, 1];
-forkJoin(userIds3.map((id) => simulateApiCall(id))).subscribe((profiles) =>
-  console.log(profiles),
-);
+// const userIds3 = [3, 2, 1];
+// forkJoin(userIds3.map((id) => simulateApiCall(id))).subscribe((profiles) =>
+//   console.log(profiles),
+// );
 
 // //switchmap : jika nilai baru datang sebelum observable selesai, maka observable sebelumnya dibatalkan
 // const userInput$ = of("r", "rx", "rxjs");
@@ -201,50 +202,103 @@ forkJoin(userIds3.map((id) => simulateApiCall(id))).subscribe((profiles) =>
 //   },
 // });
 
-//contoh async dengan rxjs
-function bacaBuku() {
-  console.log("mulai baca buku (fetch ke /delay/4)");
-  return from(
-    fetch("https://httpbin.org/delay/4").then((res) => res.json()),
-  ).pipe(
-    tap(() => console.log("selesai baca buku")),
-    map((data) => ({ activity: "baca buku", data })),
-  );
-}
+// //contoh async dengan rxjs
+// function bacaBuku() {
+//   console.log("mulai baca buku (fetch ke /delay/4)");
+//   return from(
+//     fetch("https://httpbin.org/delay/4").then((res) => res.json()),
+//   ).pipe(
+//     tap(() => console.log("selesai baca buku")),
+//     map((data) => ({ activity: "baca buku", data })),
+//   );
+// }
+//
+// function nontonFilm() {
+//   console.log("mulai Nonton Film (fetch ke /delay/3)");
+//   return from(
+//     fetch("https://httpbin.org/delay/3").then((res) => res.json()),
+//   ).pipe(
+//     tap(() => console.log("selesai Nonton Film")),
+//     map((data) => ({ activity: "nonton film", data })),
+//   );
+// }
+//
+// function minumKopi() {
+//   console.log("mulai minum kopi (fetch ke /delay/1)");
+//   return from(
+//     fetch("https://httpbin.org/delay/1").then((res) => res.json()),
+//   ).pipe(
+//     tap(() => console.log("selesai minum kopi")),
+//     map((data) => ({ activity: "minum kopi", data })),
+//   );
+// }
+//
+// // Daftar aktivitas
+// const aktivitas = [bacaBuku, nontonFilm, minumKopi];
+//
+// // Jalankan semua secara paralel menggunakan mergeMap
+// from(aktivitas)
+//   .pipe(
+//     mergeMap((fn) => fn()), // Jalankan semua paralel
+//   )
+//   .subscribe({
+//     next: (result) => {
+//       console.log(`${result.activity} selesai, data:`, result.data.url);
+//     },
+//     complete: () => {
+//       console.log("Semua aktivitas selesai!");
+//     },
+//   });
+//SUBJECT
+//
+// const subject = new Subject();
+//
+// subject.subscribe({
+//   next: (v) => console.log("Observer A" + v),
+// });
+//
+// subject.next(1);
+// subject.next(2);
+//
+// subject.subscribe({
+//   next: (v) => console.log("Observer B" + v),
+// });
+//
+// subject.next(3);
 
-function nontonFilm() {
-  console.log("mulai Nonton Film (fetch ke /delay/3)");
-  return from(
-    fetch("https://httpbin.org/delay/3").then((res) => res.json()),
-  ).pipe(
-    tap(() => console.log("selesai Nonton Film")),
-    map((data) => ({ activity: "nonton film", data })),
-  );
-}
+//beharviour subhect : subject baru yang subscribe belakangan mendapatkan
+//nilai yang terakhir dengan kata lain subscriber baru harus tahu kondisi terakhir
+const subject = new BehaviorSubject(0);
 
-function minumKopi() {
-  console.log("mulai minum kopi (fetch ke /delay/1)");
-  return from(
-    fetch("https://httpbin.org/delay/1").then((res) => res.json()),
-  ).pipe(
-    tap(() => console.log("selesai minum kopi")),
-    map((data) => ({ activity: "minum kopi", data })),
-  );
-}
+subject.subscribe({
+  next: (v) => console.log("Observer A" + v),
+});
 
-// Daftar aktivitas
-const aktivitas = [bacaBuku, nontonFilm, minumKopi];
+subject.next(1);
+subject.next(2);
 
-// Jalankan semua secara paralel menggunakan mergeMap
-from(aktivitas)
-  .pipe(
-    mergeMap((fn) => fn()), // Jalankan semua paralel
-  )
-  .subscribe({
-    next: (result) => {
-      console.log(`${result.activity} selesai, data:`, result.data.url);
-    },
-    complete: () => {
-      console.log("Semua aktivitas selesai!");
-    },
-  });
+subject.subscribe({
+  next: (v) => console.log("Observer B" + v),
+});
+
+//subject.next(3);
+
+import { ReplaySubject } from "rxjs";
+
+const replaySubject = new ReplaySubject(2); // Simpan 2 nilai terakhir
+
+replaySubject.next(1);
+replaySubject.next(2);
+replaySubject.next(3);
+
+console.log("Subscribe sekarang:");
+replaySubject.subscribe((value) => {
+  console.log("Subscriber 1:", value);
+});
+
+// Output:
+// Subscriber 1: 2
+// Subscriber 1: 3
+// (langsung dapat 2 nilai terakhir)
+
+replaySubject.next(4); // Subscriber 1: 4
